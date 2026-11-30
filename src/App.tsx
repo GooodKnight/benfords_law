@@ -1,81 +1,84 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 //import assert from "assert";
 //import { parse } from "csv-parse";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts'
 import Papa from 'papaparse'
 
-const testingData = [
-  {
-    name: 1,
-    test1: 50,
-    test2: 30.1
-  },
-  {
-    name: 2,
-    test1: 50,
-    test2: 17.6
-  },
-  {
-    name: 3,
-    test1: 50,
-    test2: 12.5
-  },
-  {
-    name: 4,
-    test1: 50,
-    test2: 9.7
-  },
-  {
-    name: 5,
-    test1: 50,
-    test2: 7.9
-  },
-  {
-    name: 6,
-    test1: 50,
-    test2: 6.7
-  },
-  {
-    name: 7,
-    test1: 50,
-    test2: 5.8
-  },
-  {
-    name: 8,
-    test1: 50,
-    test2: 5.1
-  },
-  {
-    name: 9,
-    test1: 50,
-    test2: 4.6
-  },
-]
-
-const AreaChartComponent = () => {
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <AreaChart width={500} height={400} data={testingData}>
-        <YAxis/>
-        <XAxis dataKey="name"/>
-        <CartesianGrid />
-
-        <Tooltip/>
-        <Legend/>
-        <Area dataKey="test1" type="monotone" stroke="#ffffff" fill="#b4b1b1"/* stackId="1"*//>
-        <Area dataKey="test2" type="monotone"  stroke="#ffffff" fill="#3474bd"/* stackId="1"*//>
-      </AreaChart>
-    </ResponsiveContainer>
-    
-  )
-}
-
 function App() {
+  //const [data, setData] = useState([]);
+  //const [columnArray, setColumn] = useState([]);
+  const [values, setValues] = useState([]);
+  const [probabilityArray, setProbabilityArray] = useState([]);
 
-  const [data, setData] = useState([]);
-  const [columnArray, setColumn] = useState([]);
-  const [values, setValues] =useState([]);
+  const benford = [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+
+  const chartData = [
+    {
+      Numbers: 1,
+      CSV: probabilityArray[0],
+      Benford: benford[0]
+    },
+    {
+      Numbers: 2,
+      CSV: probabilityArray[1],
+      Benford: benford[1]
+    },
+    {
+      Numbers: 3,
+      CSV: probabilityArray[2],
+      Benford: benford[2]
+    },
+    {
+      Numbers: 4,
+      CSV: probabilityArray[3],
+      Benford: benford[3]
+    },
+    {
+      Numbers: 5,
+      CSV: probabilityArray[4],
+      Benford: benford[4]
+    },
+    {
+      Numbers: 6,
+      CSV: probabilityArray[5],
+      Benford: benford[5]
+    },
+    {
+      Numbers: 7,
+      CSV: probabilityArray[6],
+      Benford: benford[6]
+    },
+    {
+      Numbers: 8,
+      CSV: probabilityArray[7],
+      Benford: benford[7]
+    },
+    {
+      Numbers: 9,
+      CSV: probabilityArray[8],
+      Benford: benford[8]
+    },
+  ]
+
+
+  const AreaChartComponent = () => {
+    return (
+      <ResponsiveContainer width="100%" height={400}>
+        <AreaChart width={500} height={400} data={chartData}>
+          <YAxis/>
+          <XAxis dataKey="Numbers"/>
+          <CartesianGrid />
+
+          <Tooltip/>
+          <Legend/>
+          <Area dataKey="CSV" type="monotone" stroke="#6288da" fill="#3752ce"/>
+          <Area dataKey="Benford" type="monotone"  stroke="#868686" fill="#818181"/>
+        </AreaChart>
+      </ResponsiveContainer>
+      
+    )
+  }
 
   const handleFile = (event: any) => {
     Papa.parse(event.target.files[0], {
@@ -91,17 +94,43 @@ function App() {
           valuesArray.push(Object.values(d));
         })
 
-        setData(result.data);
-        setColumn(columnArray[0]);
+        //setData(result.data);
+        //setColumn(columnArray[0]);
         setValues(valuesArray);
       }
     })
   }
+
+  function numberProbability() {
+    const numbersCount: any = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let totalCount = 0;
+
+    values.map((v: any[]) => (
+      v.forEach((el: any) => {
+        if (Number.isInteger(el) && el !== 0) {
+          const firstDigit = Number(String(Math.abs(el))[0]);
+          numbersCount[firstDigit-1]++;
+          totalCount++;
+        }
+      })
+    ))
+
+    const numbersPercentage = numbersCount.map((num: Number) => (
+      Number(num) / totalCount * 100
+    ))
+    return numbersPercentage;
+  }
+
+  useEffect(() => {
+    setProbabilityArray(numberProbability());
+  }, [values])
+  
+
   return (
     <>
       <section id="center">
         <div>
-          <h1>Brendford's law</h1>
+          <h1>Bendford's law</h1>
         </div>
         <input type="file" name="file" accept=".csv" onChange={handleFile}></input>
         <div id="chartDiv">
@@ -109,7 +138,7 @@ function App() {
         </div>
 
       </section>
-      
+      {/* --Testing table--
       <table style={{borderCollapse: "collapse", border: "1px solid black", margin: "5px auto"}}>
         <thead>
           <tr>
@@ -127,7 +156,7 @@ function App() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>*/}
     </>
   )
 }
