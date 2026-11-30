@@ -135,7 +135,7 @@ function App() {
     <>
       <section id="center">
         <div>
-          <h1>Bendford's law</h1>
+          <h1>Benford's law</h1>
         </div>
         <input type="file" name="file" accept=".csv" onChange={handleFile}></input>
         <div id="chartDiv">
