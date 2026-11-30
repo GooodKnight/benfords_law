@@ -5,8 +5,8 @@ import './App.css'
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts'
 import Papa from 'papaparse'
 
-// parsing: https://www.youtube.com/watch?v=eUz8ZDsQfP8
 // chart: https://www.youtube.com/watch?v=Fu_YFp-9xoQ
+// parsing: https://www.youtube.com/watch?v=eUz8ZDsQfP8
 
 function App() {
   //const [data, setData] = useState([]);
@@ -113,13 +113,9 @@ function App() {
     values.map((v: any[]) => (
       v.forEach((el: any) => {
         if (Number.isInteger(el) && el !== 0) {
-          const check = String(Math.abs(el)).match(/[1-9]/);
-          if (check) {
-            const firstDigit = Number(check[0]);
-            numbersCount[firstDigit-1]++;
-            totalCount++;
-          }
-          
+          const firstDigit = Number(String(Math.abs(el))[0]);
+          numbersCount[firstDigit-1]++;
+          totalCount++;
         }
       })
     ))
